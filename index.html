@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.19</title>
+<title>沖繩自駕地圖 v1.20</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="沖繩地圖">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -358,9 +361,9 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
  const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";
  const h=document.getElementById("hint");if(h)h.style.top=topH()+"px"}
 fit();
-const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
+const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.19";
+const VER="v1.20";
 map.attributionControl.setPrefix("").addAttribution(SOLO?VER+" 網頁版":VER+" · 海岸線：國土數值情報 · 道路與路況：TomTom");
 L.control.zoom({position:"bottomright"}).addTo(map);
 if(SOLO)map.createPane("coast").style.zIndex=150;
