@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.20</title>
+<title>沖繩自駕地圖 v1.21</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -280,6 +280,7 @@ const PRE=[
 ["tb-majun", "food", "マジュン・リッカ（讀谷）", 26.410364, 127.733452, "マジュン・リッカ 読谷", 0, "", {"r": "3.56", "h": "週三–日 17:00–22:30", "off": "週一、二休", "tel": "098-989-8333", "note": "読谷村高志保122 · 建議預約", "src": "食べログ（2026年10–12月資料）", "url": "https://tabelog.com/okinawa/A4703/A470304/47014541/"}],
 ["tb-banta", "food", "BANTA CAFE（位置約略）", 26.417427, 127.718498, "バンタカフェ by 星野リゾート", 0, "", {"r": "3.54", "h": "平日 10:00 起、假日 8:00 起，日落後 1 小時打烊", "off": "食べログ未列", "tel": "", "note": "読谷村儀間560 · 不收預約", "src": "食べログ（2026年10–12月資料）", "url": "https://tabelog.com/okinawa/A4703/A470304/47026115/"}],
 ["tb-kinchichi", "food", "金月そば 讀谷本店", 26.397522, 127.757172, "金月そば 読谷本店", 0, "", {"r": "3.52", "h": "11:00–16:00", "off": "不定休", "tel": "098-958-5896", "note": "読谷村喜名201 · 不收預約", "src": "食べログ（2026年10–12月資料）", "url": "https://tabelog.com/okinawa/A4703/A470304/47002469/"}],
+["tb-chaabu", "food", "ちゃぁぶ〜 讀谷店（涮涮鍋）", 26.370894, 127.749918, "ちゃぁぶ〜読谷店", 0, "", {"r": "3.08", "h": "17:30–22:30", "off": "週三休（食べログ寫不定休）", "tel": "098-979-9595", "note": "読谷村古堅868-2 · 阿古豬涮涮鍋，每人 2,980 圓起 · 可預約、有停車場 · 有些網站寫營業到 23:00，去之前先打電話", "src": "官網、食べログ（2026年10月資料）", "url": "https://tabelog.com/okinawa/A4703/A470304/47032442/"}],
 ["sp-depo-ameku", "sport", "Sports Depo 天久旗艦店", 26.230777, 127.689088, "スポーツデポ フラッグシップストア天久店", 0, "", {"h": "9:30–21:00（TomTom 資料）", "off": "", "tel": "", "note": "那覇市天久1-2-1（天久りうぼう楽市內）· 沖繩旗艦店，棒球、籃球、跑步用品齊全", "src": "Alpen 新聞稿／TomTom"}],
 ["sp-depo-toyosaki", "sport", "Sports Depo 豐崎店", 26.159631, 127.660945, "スポーツデポ 豊崎店", 0, "", {"h": "請以官網為準", "off": "", "tel": "", "note": "豊見城市豊崎（近あしびなー）", "src": "Alpen 新聞稿／TomTom"}],
 ["sp-depo-gushikawa", "sport", "Sports Depo 具志川店", 26.336141, 127.842501, "スポーツデポ 具志川店", 0, "", {"h": "10:00–21:00", "off": "", "tel": "098-974-8660", "note": "うるま市字前原徳森原360", "src": "NAVITIME／TomTom"}],
@@ -363,7 +364,7 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.20";
+const VER="v1.21";
 map.attributionControl.setPrefix("").addAttribution(SOLO?VER+" 網頁版":VER+" · 海岸線：國土數值情報 · 道路與路況：TomTom");
 L.control.zoom({position:"bottomright"}).addTo(map);
 if(SOLO)map.createPane("coast").style.zIndex=150;
