@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.25</title>
+<title>沖繩自駕地圖 v1.26</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -189,6 +189,7 @@ dialog .row button{flex:1}
 #list .go{flex:1;text-align:start;background:transparent;font-weight:500;padding:0 6px;min-height:42px}
 #list .del{background:transparent;color:var(--a);min-width:44px;padding:0;font-size:14px}
 #list .note{margin:2px 4px}
+#list textarea{width:100%;box-sizing:border-box;margin:4px 0;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.35 ui-monospace,monospace;background:var(--card);color:var(--ink);resize:vertical}#list textarea#imCode{font-size:16px}
 #list .keyrow{padding:6px 4px}#list .keyrow input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}#list .keyrow button{min-height:42px;padding:0 12px}
 </style>
 <dialog id="dlg">
@@ -371,7 +372,7 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.25";
+const VER="v1.26";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
 // 網頁版自動更新：主畫面的網頁會用快取的舊版，所以打開時和從背景回來時，去網站確認有沒有新版本，有就自動換新
 function checkUpdate(){if(!SOLO||!window.fetch)return;
@@ -495,7 +496,10 @@ function showPlace(){updMini();const p=F&&byId(F);if(!p){$("pc").style.display="
  if(p.info){renderInfo(p.info);return}
  if(p.addr||p.tel){const m=$("pcmore");if(p.addr){const s=document.createElement("span");s.textContent=p.addr;m.append(s)}if(p.tel){const s=document.createElement("span");s.textContent="☎ "+p.tel;m.append(s)}}
  const key=p.id+"|"+p.lat+","+p.lng;if(hrsCache[key]){renderHrs(hrsCache[key]);return}
- if(!tt){$("hrs").textContent=ttState==="off"?(SOLO?"網頁版沒有即時營業時間；按「評價」到 Google 地圖查看。":"營業時間需要 TomTom 連線；可按「評價」查看。"):"正在連線 TomTom…";return}
+ if(!tt&&SOLO&&ttKey()){if(p.pre&&!p.tt){renderHrs({none:"這裡是街道或區域，沒有營業時間。"});return}
+  $("hrs").textContent="查詢營業時間中…";
+  soloHours(p).then(info=>{hrsCache[key]=info;if(F===p.id)renderHrs(info)}).catch(e=>{if(F===p.id)$("hrs").textContent=e&&e.status===403?"TomTom 金鑰無效，營業時間查不到。":"營業時間暫時查不到（"+((e&&e.code)||"錯誤")+"）。"});return}
+ if(!tt){$("hrs").textContent=ttState==="off"?(SOLO?"填入 TomTom 金鑰（清單 → 路線與即時路況）就能看即時營業時間；現在可按「評價」到 Google 地圖查看。":"營業時間需要 TomTom 連線；可按「評價」查看。"):"正在連線 TomTom…";return}
  if(p.pre&&!p.tt){renderHrs({none:"這裡是街道或區域，沒有營業時間。"});return}
  $("hrs").textContent="查詢營業時間中…";
  tt.callTool(TT,"tomtom-locate-place",{query:p.tt||p.name,where:{mode:"nearby",position:[p.lng,p.lat],radiusMeters:600}}).then(r=>{
@@ -504,6 +508,25 @@ function showPlace(){updMini();const p=F&&byId(F);if(!p){$("pc").style.display="
    else info={name:poi.name,oh:poi.openingHours,phone:poi.phone,url:poi.url};
    hrsCache[key]=info;if(F===p.id)renderHrs(info)
  }).catch(e=>{if(F===p.id)$("hrs").textContent="營業時間暫時查不到（"+(e&&e.code||"錯誤")+"）。"})}
+// TomTom Search API（官方文件：openingHours=nextSevenDays → poi.openingHours.timeRanges[].startTime/endTime {date,hour,minute}，當地時間）
+const p2=n=>String(n).padStart(2,"0");
+function ohFromRanges(rs){if(!Array.isArray(rs))return null;
+ const J=new Date(Date.now()+9*3600e3),today=J.toISOString().slice(0,10),nowM=J.getUTCHours()*60+J.getUTCMinutes();
+ const days=[];for(let d=0;d<7;d++)days.push(new Date(Date.now()+9*3600e3+d*864e5).toISOString().slice(0,10));
+ const week={};for(const d of days)week[d]="closed";let openNow=false,closesAt="",opensAt="";
+ const tm=t=>t&&t.date?{d:t.date,m:(+t.hour||0)*60+(+t.minute||0),s:p2(+t.hour||0)+":"+p2(+t.minute||0)}:null;
+ for(const r of rs){const a=tm(r.startTime),b=tm(r.endTime);if(!a||!b)continue;
+  const lab=(a.s==="00:00"&&b.s==="00:00"&&b.d>a.d)?"open all day":a.s+"–"+b.s;
+  if(week[a.d]!==undefined)week[a.d]=week[a.d]==="closed"?lab:week[a.d]+", "+lab;
+  const sAbs=a.d<today?-1:a.d>today?1e9:a.m,eAbs=b.d>today?1e9:b.d<today?-1:b.m;
+  if(sAbs<=nowM&&nowM<eAbs){openNow=true;closesAt=b.d===today?b.s:""}
+  if(!opensAt&&(a.d>today||(a.d===today&&a.m>nowM)))opensAt=a.d+" "+a.s}
+ return{openNow,today:week[today],week,closesAt,opensAt}}
+async function soloHours(p){const k=ttKey();
+ const j=await fetchJ(`https://api.tomtom.com/search/2/search/${encodeURIComponent(p.tt||p.name)}.json?key=${encodeURIComponent(k)}&lat=${p.lat}&lon=${p.lng}&radius=800&countrySet=JP&limit=1&openingHours=nextSevenDays`);
+ const r=(j.results||[])[0];if(!r||!r.poi||!r.position)return{none:"TomTom 查不到這個地點的營業時間。"};
+ const u=r.poi.url?String(r.poi.url):"";
+ return{name:r.poi.name,oh:r.poi.openingHours?ohFromRanges(r.poi.openingHours.timeRanges):null,phone:r.poi.phone,url:u&&!/^https?:\/\//.test(u)?"https://"+u:u}}
 function renderHrs(i){const h=$("hrs");h.innerHTML="";
  if(i.none){h.textContent=i.none;return}
  const oh=i.oh;
@@ -746,11 +769,21 @@ $("keep").onclick=()=>{if(!tmp)return;const p={...tmp,id:"c"+Date.now().toString
 
 // ---- list ----
 function renderList(){const groups=Object.keys(CAT).map(k=>{const ps=all().filter(p=>p.cat===k);if(!ps.length)return"";return`<h3>${CAT[k].n}</h3>`+ps.map(p=>`<div><button class="go" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.pre?"":`<button class="del" data-e="${esc(p.id)}">編輯</button><button class="del" data-d="${esc(p.id)}">刪除</button>`}</div>`).join("")}).join("");
- $("list").innerHTML=groups+`<p class="note">版本 ${VER}。預設地點不可刪除；自己新增的可在地圖上拖曳調整位置。${db?"已同步到雲端。":"目前存在這台裝置的瀏覽器內。"}</p>`+(SOLO?`<h3>路線與即時路況</h3><p class="note">不用設定就能算路線：由 OpenStreetMap（OSRM）計算，沒有塞車資訊。填入你自己的 TomTom 金鑰後，改用 TomTom 即時路況。金鑰只存在這台裝置的瀏覽器，不會放進網頁。</p><p class="note" id="tkstat"><b>${ttKey()?"目前使用：TomTom 即時路況":"目前使用：OpenStreetMap（無路況）"}</b></p><div class="keyrow"><input id="tkin" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="TomTom 金鑰" placeholder="${ttKey()?"已儲存（末 4 碼 "+esc(ttKey().slice(-4))+"）":"貼上 TomTom API key"}"><button id="tksave">儲存</button>${ttKey()?'<button id="tkclr">清除</button>':""}</div>`:"")}
+ $("list").innerHTML=groups+`<h3>搬到另一個地圖</h3><p class="note">Claude 裡的地圖和網頁版的「我新增的地點」不會自動同步。複製這段代碼，到另一個地圖的「清單 → 匯入」貼上即可（${custom.length} 個地點）。</p><textarea id="exCode" readonly rows="2" aria-label="地點代碼">${esc(exportCode())}</textarea><div class="keyrow"><button id="exCopy">複製代碼</button></div><p class="note" id="exStat"></p><h3>匯入</h3><textarea id="imCode" rows="2" placeholder="貼上 OKIMAP1: 開頭的代碼" aria-label="匯入代碼"></textarea><div class="keyrow"><button id="imGo">匯入</button></div><p class="note" id="imStat"></p>`+`<p class="note">版本 ${VER}。預設地點不可刪除；自己新增的可在地圖上拖曳調整位置。${db?"已同步到雲端。":"目前存在這台裝置的瀏覽器內。"}</p>`+(SOLO?`<h3>路線與即時路況</h3><p class="note">不用設定就能算路線：由 OpenStreetMap（OSRM）計算，沒有塞車資訊。填入你自己的 TomTom 金鑰後，改用 TomTom 即時路況。金鑰只存在這台裝置的瀏覽器，不會放進網頁。</p><p class="note" id="tkstat"><b>${ttKey()?"目前使用：TomTom 即時路況":"目前使用：OpenStreetMap（無路況）"}</b></p><div class="keyrow"><input id="tkin" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="TomTom 金鑰" placeholder="${ttKey()?"已儲存（末 4 碼 "+esc(ttKey().slice(-4))+"）":"貼上 TomTom API key"}"><button id="tksave">儲存</button>${ttKey()?'<button id="tkclr">清除</button>':""}</div>`:"")}
 $("listBtn").onclick=()=>{renderList();$("ldlg").showModal()};
 $("lclose").onclick=()=>$("ldlg").close();
 function setKey(k){try{k?localStorage.setItem(TKEY,k):localStorage.removeItem(TKEY)}catch(e){}for(const x in rtCache)delete rtCache[x];lastPair="";renderRoute(true)}
+function exportCode(){const d=custom.map(p=>({id:p.id,cat:p.cat,name:p.name,lat:p.lat,lng:p.lng,...(p.tt?{tt:p.tt}:{}),...(p.addr?{addr:p.addr}:{}),...(p.tel?{tel:p.tel}:{})}));
+ return "OKIMAP1:"+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
+function importCode(txt){const m=/OKIMAP1:([A-Za-z0-9+/=]+)/.exec(String(txt||"").replace(/\s+/g,""));if(!m)return -1;
+ let arr;try{arr=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return -1}if(!Array.isArray(arr))return -1;
+ let n=0;for(const o of arr.slice(0,500)){if(!o||typeof o!=="object")continue;const p=clean(o);if(!isFinite(p.lat)||!isFinite(p.lng)||Math.abs(p.lat)>90||Math.abs(p.lng)>180)continue;
+  if(PRE.some(x=>x[0]===p.id))continue;const old=custom.find(x=>x.id===p.id);if(old&&JSON.stringify(clean(old))===JSON.stringify(p))continue;save(p);n++}
+ return n}
 $("list").onclick=e=>{const t=e.target;
+ if(t.id==="exCopy"){const ta=$("exCode");ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(ta.value).then(()=>{ok=true}):Promise.reject()).catch(()=>{try{ok=document.execCommand("copy")}catch(_){}}).finally(()=>{$("exStat").textContent=ok?"已複製 ✓ 到另一個地圖的「清單 → 匯入」貼上。":"已選取，請長按「拷貝」。"});return}
+ if(t.id==="imGo"){const n=importCode($("imCode").value);$("imStat").textContent=n<0?"這不是地圖的地點代碼（應該以 OKIMAP1: 開頭）。":n===0?"沒有新的地點（都已經有了）。":"已匯入 "+n+" 個地點 ✓";if(n>0){$("imCode").value="";setTimeout(renderList,1200)}return}
  if(t.id==="tkclr"){setKey("");renderList();return}
  if(t.id==="tksave"){const k=$("tkin").value.trim(),st=$("tkstat");if(!k){st.textContent="請先貼上金鑰。";return}
   if(!/^[A-Za-z0-9_-]{16,80}$/.test(k)){st.textContent="這看起來不像 TomTom 金鑰（應該是一串英文字母和數字）。";return}
