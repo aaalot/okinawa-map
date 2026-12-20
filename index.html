@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.26</title>
+<title>沖繩自駕地圖 v1.27</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #hint button{min-height:28px;padding:0 10px;background:#fff3;color:#fff;font-size:13px}
 </style>
 <div id="map" aria-label="沖繩地圖"></div>
+<label id="baseWrap" style="display:none"><span aria-hidden="true">🗺</span><b id="baseLbl">一般</b><select id="baseSel" aria-label="切換底圖"><option value="osm">一般地圖</option><option value="contour">等高線（國土地理院）</option><option value="relief">色別標高（高度用顏色分）</option><option value="photo">航空照片</option></select></label>
 <a id="locBtn" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;zoom=17" target="_blank" rel="noopener" aria-label="我的位置">📍<span>我的位置</span></a>
 <div id="hint"><span>點地圖放置新地點</span><button id="hintX">取消</button></div>
 
@@ -111,6 +112,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #toast{position:fixed;z-index:1200;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);width:max-content;max-width:86vw;background:#0d2a33f2;color:#fff;font-size:13px;line-height:1.45;padding:9px 13px;border-radius:12px;display:none;text-align:center;box-shadow:0 4px 16px #0005}
 #bar h1{display:flex;align-items:baseline;gap:5px;min-width:0}#bar h1 .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
 #verTag{flex:none;font-size:11px;font-weight:700;letter-spacing:0;opacity:.85}
+#baseWrap{position:fixed;z-index:999;right:10px;width:52px;height:46px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;line-height:1;overflow:hidden}#baseWrap b{font-size:9.5px;margin-top:3px;white-space:nowrap}#baseSel{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 #locBtn{position:fixed;z-index:999;right:10px;top:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;text-decoration:none;font-size:20px;line-height:1}#locBtn span{font-size:9.5px;font-weight:700;margin-top:3px}
 .s1 #pcbtn button,.s1 #pcbtn a{padding:0 3px}
 #pcmore{font-size:13px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}#pcmore a{color:var(--b)}
@@ -367,12 +369,12 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
  if(rows()>2||barOver())R.classList.add("c1");
  if(rows()>2||barOver())R.classList.add("c2");
  if(innerHeight<720||innerWidth<380)R.classList.add("s1");
- const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";
+ const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";const bw=document.getElementById("baseWrap");if(bw)bw.style.top=topH()+62+"px";
  const h=document.getElementById("hint");if(h)h.style.top=topH()+"px"}
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.26";
+const VER="v1.27";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
 // 網頁版自動更新：主畫面的網頁會用快取的舊版，所以打開時和從背景回來時，去網站確認有沒有新版本，有就自動換新
 function checkUpdate(){if(!SOLO||!window.fetch)return;
@@ -385,7 +387,20 @@ L.control.zoom({position:"bottomright"}).addTo(map);
 if(SOLO)map.createPane("coast").style.zIndex=150;
 for(const r of COAST)L.polygon(r,{color:"var(--shore)",weight:1.2,fillColor:"var(--land)",fillOpacity:1,interactive:false,...(SOLO?{pane:"coast"}:{})}).addTo(map);
 // 一般網頁可以載入真正的地圖圖磚（artifact 裡被擋，所以只有 SOLO 才加）；圖磚載不到時，底下的海岸線還在。
-if(SOLO)L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+// 底圖（只有網頁版能載入圖磚）。國土地理院：只要標示出處、免申請（地理院タイル一覧）；標準地圖放大到 13–15 級會出現等高線
+const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+const BASES={
+ osm:{n:"一般",url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",o:{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}},
+ contour:{n:"等高線",url:"https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",o:{maxNativeZoom:18,maxZoom:19,attribution:GSI+"（標準地図）"}},
+ relief:{n:"標高",url:"https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png",o:{maxNativeZoom:15,maxZoom:19,attribution:GSI+"（色別標高図）· 海域部は海上保安庁海洋情報部の資料を使用して作成"}},
+ photo:{n:"照片",url:"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",o:{maxNativeZoom:18,maxZoom:19,attribution:GSI+"（全国最新写真）"}}};
+let baseLayer=null,baseKey="osm";
+function setBase(k,user){if(!SOLO||!BASES[k])return;baseKey=k;if(baseLayer)map.removeLayer(baseLayer);
+ baseLayer=L.tileLayer(BASES[k].url,BASES[k].o).addTo(map);baseLayer.bringToBack();
+ $("baseLbl").textContent=BASES[k].n;$("baseSel").value=k;try{localStorage.setItem("okimap.base",k)}catch(e){}
+ if(user&&k==="contour"&&map.getZoom()<14)toast("放大地圖（到看得到村、町的程度）就會出現等高線。",4500)}
+if(SOLO){$("baseWrap").style.display="flex";let k0="osm";try{k0=localStorage.getItem("okimap.base")||"osm"}catch(e){}setBase(BASES[k0]?k0:"osm");
+ $("baseSel").onchange=e=>setBase(e.target.value,true)}
 const LAY={road:L.layerGroup(),hw:L.layerGroup(),town:L.layerGroup()};
 const hwApprox=L.layerGroup([L.polyline([[NAHA_IC[1],NAHA_IC[2]],[EX[3][1],EX[3][2]]],{className:"hw",weight:3.5,opacity:.85,interactive:false}),L.polyline(EX.map(e=>[e[1],e[2]]),{className:"hw",weight:3.5,opacity:.85,interactive:false})]).addTo(LAY.hw);
 L.marker([26.45,127.905],{interactive:false,icon:L.divIcon({className:"",html:'<div class="hwlab">沖繩自動車道</div>',iconSize:null})}).addTo(LAY.hw);
