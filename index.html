@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.23</title>
+<title>沖繩自駕地圖 v1.24</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* compact steps chosen by fit() from what actually overflows */
 .c1 #bar h1{font-size:16px}.c1 #bar button{min-height:36px;padding:0 9px;font-size:14px}
 .c1 #chips{gap:4px}.c1 #chips button{min-height:30px;padding:0 6px;font-size:12px}.c1 #chips i{width:8px;height:8px;margin-inline-end:3px}.c1 #chips i.ln{width:11px;height:3px}
-.c2 #bar h1{display:none}.c2 #bar{justify-content:flex-end}.c2 #chips button{padding:0 5px;font-size:11.5px}.c2 #chips i{display:none}
+.c2 #bar h1{flex:0 0 auto}.c2 #bar h1 .t{display:none}.c2 #bar{justify-content:flex-end}.c2 #chips button{padding:0 5px;font-size:11.5px}.c2 #chips i{display:none}
 .s1 #sheet{padding:10px 12px;border-radius:16px}.s1 #pcname{font-size:16px}.s1 #hrs,.s1 #pcmore{font-size:12.5px}.s1 #pcbtn button,.s1 #pcbtn a{min-height:36px;font-size:13px}
 .s1 #big{font-size:23px}.s1 #nav a{min-height:40px;font-size:14px}.s1 #ab button{min-height:40px;min-width:40px}.s1 .end{font-size:14px}.s1 #tip{font-size:11px}
 .s1 #hrs details{display:none}
@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #chips i.ln{border-radius:2px;height:4px;width:14px;vertical-align:3px}
 </style>
 <div id="top">
-  <div id="bar"><h1>沖繩自駕地圖</h1><button id="srchBtn" aria-label="搜尋">搜尋</button><button id="addBtn">＋ 新增</button><button id="listBtn">清單</button></div>
+  <div id="bar"><h1><span class="t">沖繩自駕地圖</span><small id="verTag"></small></h1><button id="srchBtn" aria-label="搜尋">搜尋</button><button id="addBtn">＋ 新增</button><button id="listBtn">清單</button></div>
   <div id="chips"></div>
 </div>
 
@@ -78,7 +78,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #hint button{min-height:28px;padding:0 10px;background:#fff3;color:#fff;font-size:13px}
 </style>
 <div id="map" aria-label="沖繩地圖"></div>
-<div id="verTag" aria-hidden="true"></div>
 <a id="locBtn" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;zoom=17" target="_blank" rel="noopener" aria-label="我的位置">📍<span>我的位置</span></a>
 <div id="hint"><span>點地圖放置新地點</span><button id="hintX">取消</button></div>
 
@@ -110,7 +109,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .liveacc{stroke:#1a73e8;stroke-opacity:.4;fill:#1a73e8;fill-opacity:.12}
 #locBtn.on{background:#1a73e8;color:#fff}#locBtn.wait{opacity:.7}
 #toast{position:fixed;z-index:1200;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);width:max-content;max-width:86vw;background:#0d2a33f2;color:#fff;font-size:13px;line-height:1.45;padding:9px 13px;border-radius:12px;display:none;text-align:center;box-shadow:0 4px 16px #0005}
-#verTag{position:fixed;z-index:998;right:10px;width:52px;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink);background:var(--card);border-radius:8px;padding:2px 0;box-shadow:0 2px 8px #0003;opacity:.92;pointer-events:none}
+#bar h1{display:flex;align-items:baseline;gap:5px;min-width:0}#bar h1 .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#verTag{flex:none;font-size:11px;font-weight:700;letter-spacing:0;opacity:.85}
 #locBtn{position:fixed;z-index:999;right:10px;top:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;text-decoration:none;font-size:20px;line-height:1}#locBtn span{font-size:9.5px;font-weight:700;margin-top:3px}
 .s1 #pcbtn button,.s1 #pcbtn a{padding:0 3px}
 #pcmore{font-size:13px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}#pcmore a{color:var(--b)}
@@ -366,12 +366,12 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
  if(rows()>2||barOver())R.classList.add("c1");
  if(rows()>2||barOver())R.classList.add("c2");
  if(innerHeight<720||innerWidth<380)R.classList.add("s1");
- const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";const vt=document.getElementById("verTag");if(vt)vt.style.top=topH()+62+"px";
+ const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";
  const h=document.getElementById("hint");if(h)h.style.top=topH()+"px"}
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.23";
+const VER="v1.24";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
 map.attributionControl.setPrefix("").addAttribution(SOLO?VER+" 網頁版":VER+" · 海岸線：國土數值情報 · 道路與路況：TomTom");
 L.control.zoom({position:"bottomright"}).addTo(map);
