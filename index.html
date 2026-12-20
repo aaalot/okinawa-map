@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.21</title>
+<title>沖繩自駕地圖 v1.22</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -93,6 +93,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #hrs details{margin-top:2px}#hrs summary{cursor:pointer;color:var(--mute);font-size:13px}
 #hrs table{font-size:13px;border-collapse:collapse;margin-top:2px}#hrs td{padding:1px 10px 1px 0}
 #pcbtn{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+#catRow{margin-top:8px}#catLbl{font-size:12px;color:var(--mute);margin:0 2px 4px}
+#catBtns{display:flex;flex-wrap:wrap;gap:5px}#catBtns button{min-height:32px;padding:0 9px;font-size:13px;font-weight:600;border-radius:16px;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+#catBtns button i{width:9px;height:9px;border-radius:50%;display:inline-block}#catBtns button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.s1 #catBtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.s1 #catBtns::-webkit-scrollbar{display:none}.s1 #catBtns button{min-height:30px;padding:0 8px;font-size:12px;flex:none}.s1 #catRow{margin-top:6px}
 #pcbtn button,#pcbtn a{min-height:40px;font-size:14px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-weight:700;padding:0 6px}
 #toA{background:var(--a);color:#fff}#toB{background:var(--b);color:#fff}#rate{background:var(--line);color:var(--ink)}#fromMe{background:#1a73e8;color:#fff;white-space:nowrap}
 .pin.me b{width:16px;height:16px;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855,0 1px 5px #0007}.pin.me span{background:#1a73e8;color:#fff}.pin.me.old span{background:#6b7280}
@@ -135,7 +139,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div id="hrs"></div>
     <div id="pcmore"></div>
     <div id="pcbtn"><button id="toA">設為起點</button><button id="toB">設為終點</button><a id="fromMe" href="#" target="_blank" rel="noopener" aria-label="從我的位置用 Google 地圖導航到這裡">📍導航去</a><a id="rate" href="#" target="_blank" rel="noopener">評價</a></div>
-    <button id="keep" style="display:none;width:100%;margin-top:6px;background:#7c3aed;color:#fff;text-align:center">＋ 加到我的地點</button>
+    <button id="keep" style="display:none">＋ 加到我的地點</button>
+    <div id="catRow" style="display:none"><div id="catLbl"></div><div id="catBtns"></div></div>
     <button id="homeBtn" style="display:none;width:100%;margin-top:6px;background:var(--line);color:var(--ink);text-align:center"></button>
   </div>
   <button id="mini" type="button"></button>
@@ -187,7 +192,7 @@ dialog .row button{flex:1}
 <dialog id="dlg">
   <form id="f" method="dialog">
     <h2 id="dt">新增地點</h2>
-    <label for="fs">用名稱搜尋（TomTom，日文或英文較準）</label>
+    <label for="fs" id="fsl">用名稱搜尋（TomTom，日文或英文較準）</label>
     <div class="srow"><input id="fs" placeholder="例：ブルーシール 北谷" autocomplete="off" enterkeyhint="search"><button type="button" id="fsb">搜尋</button></div>
     <div id="fsr"></div>
     <label for="fn">顯示名稱</label>
@@ -196,7 +201,7 @@ dialog .row button{flex:1}
     <input id="fc" placeholder="26.5420, 127.9700" autocomplete="off" inputmode="text">
     <div class="note">在 Google 地圖長按某處即可複製座標；或按下方「到地圖上點」。</div>
     <label for="fk">分類</label>
-    <select id="fk"><option value="mine">我的地點</option><option value="spot">景點</option><option value="shop">購物</option><option value="gear">登山/工具</option><option value="sport">運動</option><option value="hotel">住宿</option><option value="food">美食</option></select>
+    <select id="fk"><option value="mine">我的地點</option><option value="air">機場/租車</option><option value="spot">景點</option><option value="shop">購物</option><option value="gear">登山/工具</option><option value="sport">運動</option><option value="hotel">住宿</option><option value="food">美食</option></select>
     <div id="err"></div>
     <div class="row"><button type="button" id="pick">到地圖上點</button><button type="submit" class="pri" id="save">儲存</button></div>
     <div class="row"><button type="button" id="cancel">取消</button></div>
@@ -364,7 +369,7 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.21";
+const VER="v1.22";
 map.attributionControl.setPrefix("").addAttribution(SOLO?VER+" 網頁版":VER+" · 海岸線：國土數值情報 · 道路與路況：TomTom");
 L.control.zoom({position:"bottomright"}).addTo(map);
 if(SOLO)map.createPane("coast").style.zIndex=150;
@@ -463,7 +468,10 @@ const wd=d=>{const[y,m,dd]=d.split("-").map(Number);return WD[new Date(y,m-1,dd)
 function showPlace(){updMini();const p=F&&byId(F);if(!p){$("pc").style.display="none";return}
  $("pc").style.display="block";$("pcname").textContent=p.name;
  $("pcsub").textContent=HOME[p.id]?"我的住宿"+(HADDR[p.id]?" · "+HADDR[p.id]:""):p.id==="tmp"?"搜尋結果（尚未加入）":CAT[p.cat].n+(p.pre?"":" · 我新增的");
- $("keep").style.display=p.id==="tmp"?"block":"none";
+ $("keep").style.display="none";
+ const editable=p.id==="tmp"||(!p.pre&&!p.me);$("catRow").style.display=editable?"block":"none";
+ if(editable){$("catLbl").textContent=p.id==="tmp"?"點一個分類，加到地圖：":"分類（點一下就改）：";
+  $("catBtns").innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${p.id!=="tmp"&&p.cat===k}"><i style="background:${v.c}"></i>${v.n}</button>`).join("")}
  const hb=$("homeBtn");hb.style.display=SOLO&&p.cat==="hotel"&&!p.me&&p.id!=="tmp"?"block":"none";hb.textContent=HOME[p.id]?"★ 取消「我的住宿」":"☆ 標成「我的住宿」";
  $("pcbtn").classList.toggle("three",!!p.me);$("fromMe").style.display=p.me?"none":"";$("rate").textContent=p.me?"即時位置":"評價";
  if(p.live){$("pcsub").textContent=livSub();$("rate").href=LIVE;$("pcmore").innerHTML="";
@@ -476,6 +484,7 @@ function showPlace(){updMini();const p=F&&byId(F);if(!p){$("pc").style.display="
  $("fromMe").href="https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination="+encodeURIComponent(navUrl(p));
  $("pcmore").innerHTML="";$("hrs").textContent="";
  if(p.info){renderInfo(p.info);return}
+ if(p.addr||p.tel){const m=$("pcmore");if(p.addr){const s=document.createElement("span");s.textContent=p.addr;m.append(s)}if(p.tel){const s=document.createElement("span");s.textContent="☎ "+p.tel;m.append(s)}}
  const key=p.id+"|"+p.lat+","+p.lng;if(hrsCache[key]){renderHrs(hrsCache[key]);return}
  if(!tt){$("hrs").textContent=ttState==="off"?(SOLO?"網頁版沒有即時營業時間；按「評價」到 Google 地圖查看。":"營業時間需要 TomTom 連線；可按「評價」查看。"):"正在連線 TomTom…";return}
  if(p.pre&&!p.tt){renderHrs({none:"這裡是街道或區域，沒有營業時間。"});return}
@@ -655,16 +664,32 @@ async function traceRoads(){if(!tt)return;
 // ---- add / edit ----
 function parseCoord(s){s=(s||"").trim();if(!s)return null;let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*[,，\s]\s*(-?\d{2,3}\.\d+)/);if(!m)return null;const lat=+m[1],lng=+m[2];if(lat<24||lat>28.5||lng<122||lng>132)return null;return[lat,lng]}
 function openAdd(p,coord){editingId=p?p.id:null;if(!coord){$("fs").value="";$("fsr").innerHTML="";pickedTT=p&&p.tt||""}$("dt").textContent=p?"編輯地點":"新增地點";$("fn").value=p?p.name:($("fn").value||"");$("fc").value=coord?coord.map(x=>x.toFixed(5)).join(", "):(p?`${p.lat}, ${p.lng}`:$("fc").value);if(p)$("fk").value=p.cat;$("err").textContent="";$("dlg").showModal()}
-$("addBtn").onclick=()=>{$("fn").value="";$("fc").value="";$("fk").value="mine";openAdd()};
+$("addBtn").onclick=()=>{$("fn").value="";$("fc").value="";$("fk").value="mine";fsLabel();openAdd()};
 $("cancel").onclick=()=>$("dlg").close();
 let found=[],pickedTT="";
+// 地點搜尋：Claude 裡用 TomTom（連接器）；網頁版有自己的 TomTom 金鑰就用 TomTom，沒有就用 OpenStreetMap（Nominatim，只在按「搜尋」時查，遵守每秒一次的規定）
+const BOX=[127.6,26.05,128.4,26.95];
+const srcName=()=>tt||(SOLO&&ttKey())?"TomTom":SOLO?"OpenStreetMap":"TomTom";
+const remoteOK=()=>!!tt||SOLO;
+let lastOSM=0;
+async function placeSearch(q,limit){
+ if(tt){const r=await tt.callTool(TT,"tomtom-discover-places",{query:q,where:{mode:"within",boundingBox:BOX},limit});
+  return (pay(r)?.features||[]).filter(f=>f.geometry?.coordinates).map(f=>({name:f.properties?.poi?.name||f.properties?.address?.freeformAddress||q,addr:f.properties?.address?.freeformAddress||"",tel:f.properties?.poi?.phone||"",cat:((f.properties?.poi?.categories||[])[0]||"").replace(/_/g," ").toLowerCase(),c:f.geometry.coordinates}))}
+ if(!SOLO)throw{code:"未連線"};
+ const k=ttKey();
+ if(k){const j=await fetchJ(`https://api.tomtom.com/search/2/search/${encodeURIComponent(q)}.json?key=${encodeURIComponent(k)}&countrySet=JP&topLeft=${BOX[3]},${BOX[0]}&btmRight=${BOX[1]},${BOX[2]}&limit=${limit}`);
+  return (j.results||[]).filter(r=>r.position&&isFinite(r.position.lat)&&isFinite(r.position.lon)).map(r=>({name:(r.poi&&r.poi.name)||(r.address&&r.address.freeformAddress)||q,addr:(r.address&&r.address.freeformAddress)||"",tel:(r.poi&&r.poi.phone)||"",cat:((r.poi&&r.poi.classifications&&r.poi.classifications[0]&&r.poi.classifications[0].code)||"").replace(/_/g," ").toLowerCase(),c:[r.position.lon,r.position.lat]}))}
+ const wait=1100-(Date.now()-lastOSM);if(wait>0)await new Promise(r=>setTimeout(r,wait));lastOSM=Date.now();
+ const j=await fetchJ(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=jp&viewbox=${BOX[0]},${BOX[3]},${BOX[2]},${BOX[1]}&bounded=1&limit=${limit}&accept-language=ja`);
+ return (Array.isArray(j)?j:[]).filter(r=>isFinite(+r.lat)&&isFinite(+r.lon)).map(r=>{const parts=String(r.display_name||"").split(",").map(x=>x.trim());
+  return{name:r.name||parts[0]||q,addr:parts.slice(r.name?1:0,4).join(" "),tel:"",cat:String(r.type||"").replace(/_/g," "),c:[+r.lon,+r.lat]}})}
 function search(){const q=$("fs").value.trim(),box=$("fsr");if(!q)return;
- if(!tt){box.innerHTML='<div class="msg">TomTom 未連線，請改用座標或「到地圖上點」。</div>';return}
+ if(!remoteOK()){box.innerHTML='<div class="msg">TomTom 未連線，請改用座標或「到地圖上點」。</div>';return}
  box.innerHTML='<div class="msg">搜尋中…</div>';
- tt.callTool(TT,"tomtom-discover-places",{query:q,where:{mode:"within",boundingBox:[127.6,26.05,128.4,26.95]},limit:6}).then(r=>{
-  found=(pay(r)?.features||[]).filter(f=>f.geometry?.coordinates).map(f=>({name:f.properties?.poi?.name||f.properties?.address?.freeformAddress||q,addr:f.properties?.address?.freeformAddress||"",c:f.geometry.coordinates}));
+ placeSearch(q,6).then(res=>{found=res;
   box.innerHTML=found.length?found.map((f,i)=>`<button type="button" data-i="${i}">${esc(f.name)}<small>${esc(f.addr)} · ${f.c[1].toFixed(5)}, ${f.c[0].toFixed(5)}</small></button>`).join(""):'<div class="msg">找不到，換個寫法（日文、英文）再試。</div>'
  }).catch(e=>{box.innerHTML='<div class="msg">搜尋失敗（'+esc(e&&e.code||"錯誤")+'）。</div>'})}
+function fsLabel(){$("fsl").textContent="用名稱搜尋（"+srcName()+(srcName()==="OpenStreetMap"?"，小店可能找不到；找不到就貼 Google 地圖座標":"，日文或英文較準")+"）"}
 $("fsb").onclick=search;
 $("fs").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();search()}});
 $("fsr").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const f=found[+b.dataset.i];
@@ -685,26 +710,29 @@ function focusPlace(p){F=p.id;hidden.delete(p.cat);const cb=document.querySelect
 let sres=[],sTimer=0;
 function sRender(local,remote,msg){const box=$("sres");let h="";
  if(local.length)h+="<h3>地圖上的地點</h3>"+local.map(p=>`<button type="button" data-l="${esc(p.id)}">${esc(HOME[p.id]?"我的住宿 · "+p.name:p.name)}<small>${CAT[p.cat].n}</small></button>`).join("");
- if(remote&&remote.length)h+="<h3>TomTom 搜尋結果</h3>"+remote.map((f,i)=>`<button type="button" data-r="${i}">${esc(f.name)}<small>${esc(f.addr)}${f.cat?" · "+esc(f.cat):""}</small></button>`).join("");
+ if(remote&&remote.length)h+="<h3>"+srcName()+" 搜尋結果</h3>"+remote.map((f,i)=>`<button type="button" data-r="${i}">${esc(f.name)}<small>${esc(f.addr)}${f.cat?" · "+esc(f.cat):""}</small></button>`).join("");
  if(msg)h+=`<div class="msg">${esc(msg)}</div>`;
  box.innerHTML=h||'<div class="msg">輸入名稱開始搜尋。</div>'}
 function sLocal(q){q=q.toLowerCase();return all().filter(p=>p.id!=="tmp"&&(p.name.toLowerCase().includes(q)||(p.q||"").toLowerCase().includes(q)||(p.tt||"").toLowerCase().includes(q)||CAT[p.cat].n.includes(q))).slice(0,12)}
 function doSearch(){const q=$("sq").value.trim();if(!q){sRender([],[]);return}
  const loc=sLocal(q);
- if(!tt){sRender(loc,[],ttState==="off"?"TomTom 未連線，只能搜尋地圖上已有的地點。":"正在連線 TomTom…");return}
- sRender(loc,[],"TomTom 搜尋中…");const mine=q;
- tt.callTool(TT,"tomtom-discover-places",{query:q,where:{mode:"within",boundingBox:[127.6,26.05,128.4,26.95]},limit:8}).then(r=>{if($("sq").value.trim()!==mine)return;
-  sres=(pay(r)?.features||[]).filter(f=>f.geometry?.coordinates).map(f=>({name:f.properties?.poi?.name||f.properties?.address?.freeformAddress||q,addr:f.properties?.address?.freeformAddress||"",cat:((f.properties?.poi?.categories||[])[0]||"").replace(/_/g," ").toLowerCase(),c:f.geometry.coordinates}));
-  sRender(loc,sres,sres.length?"":"TomTom 找不到，換日文或英文試試。")}).catch(e=>sRender(loc,[],"TomTom 搜尋失敗（"+(e&&e.code||"錯誤")+"）。"))}
-$("srchBtn").onclick=()=>{$("sdlg").showModal();$("sq").focus();doSearch()};
+ if(!remoteOK()){sRender(loc,[],ttState==="off"?"TomTom 未連線，只能搜尋地圖上已有的地點。":"正在連線 TomTom…");return}
+ const sn=srcName();sRender(loc,[],sn+" 搜尋中…");const mine=q;
+ placeSearch(q,8).then(res=>{if($("sq").value.trim()!==mine)return;sres=res;
+  sRender(loc,sres,sres.length?(sn==="OpenStreetMap"?"點結果 → 選分類就加進地圖。資料：© OpenStreetMap":"點結果 → 選分類就加進地圖。"):(sn==="OpenStreetMap"?"OpenStreetMap 找不到。小店常沒收錄：換日文正式店名、只打店名不加分店，或用「＋新增」貼 Google 地圖座標。":"TomTom 找不到，換日文或英文試試。"))}).catch(e=>sRender(loc,[],sn+" 搜尋失敗（"+(e&&e.code||"錯誤")+"）。"))}
+$("srchBtn").onclick=()=>{$("sdlg").showModal();$("sq").focus();if(srcName()!=="OpenStreetMap")doSearch();else{const q=$("sq").value.trim();sRender(q?sLocal(q):[],[],q?"按「搜尋」查 OpenStreetMap。":"")}};
 $("sclose").onclick=()=>$("sdlg").close();
 $("sgo").onclick=doSearch;
-$("sq").addEventListener("input",()=>{clearTimeout(sTimer);const q=$("sq").value.trim();sRender(q?sLocal(q):[],[],q?"":"");sTimer=setTimeout(doSearch,700)});
+$("sq").addEventListener("input",()=>{clearTimeout(sTimer);const q=$("sq").value.trim();sRender(q?sLocal(q):[],[],q?"":"");if(srcName()!=="OpenStreetMap")sTimer=setTimeout(doSearch,700);else if(q)sRender(sLocal(q),[],"按「搜尋」查 OpenStreetMap。")});
 $("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(sTimer);doSearch()}});
 $("sres").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.l){const p=byId(b.dataset.l);$("sdlg").close();p&&focusPlace(p)}
- else if(b.dataset.r){const f=sres[+b.dataset.r];$("sdlg").close();tmp={id:"tmp",cat:"mine",name:f.name.slice(0,40),lat:+f.c[1].toFixed(6),lng:+f.c[0].toFixed(6),tt:f.name};focusPlace(tmp)}};
+ else if(b.dataset.r){const f=sres[+b.dataset.r];$("sdlg").close();tmp={id:"tmp",cat:"mine",name:f.name.slice(0,40),lat:+f.c[1].toFixed(6),lng:+f.c[0].toFixed(6),tt:f.name,addr:f.addr,tel:f.tel};focusPlace(tmp)}};
 $("homeBtn").onclick=()=>{const p=F&&byId(F);if(!p)return;if(HOME[p.id])delete HOME[p.id];else{const n=String(p.name);HOME[p.id]=n.length>20?n.slice(0,19)+"…":n}try{localStorage.setItem(HK,JSON.stringify(HOME))}catch(e){}draw();showPlace()};
+$("catBtns").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k,p=F&&byId(F);if(!p||!CAT[k])return;
+ if(hidden.has(k)){hidden.delete(k);saveHidden();const c=document.querySelector('#chips button[data-k="'+k+'"]');c&&c.setAttribute("aria-pressed","true")}
+ if(p.id==="tmp"){const n={...tmp,cat:k,id:"c"+Date.now().toString(36)};const was=tmp.id;tmp=null;if(A===was)A=n.id;if(B===was)B=n.id;F=n.id;save(n);showPlace();toast("已加到「"+CAT[k].n+"」",2500)}
+ else if(!p.pre&&!p.me){if(p.cat===k)return;save({...p,cat:k});showPlace();toast("已改到「"+CAT[k].n+"」",2500)}};
 $("keep").onclick=()=>{if(!tmp)return;const p={...tmp,id:"c"+Date.now().toString(36)};const was=tmp.id;tmp=null;if(A===was)A=p.id;if(B===was)B=p.id;F=p.id;save(p);showPlace()};
 
 // ---- list ----
@@ -728,7 +756,7 @@ $("list").onclick=e=>{const t=e.target;
 const LK="okimap.custom.v1";
 function local_load(){try{return JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){return[]}}
 function local_save(){try{localStorage.setItem(LK,JSON.stringify(custom))}catch(e){}}
-function clean(o){const r={id:String(o.id),cat:CAT[o.cat]?o.cat:"mine",name:String(o.name||"未命名").slice(0,40),lat:+o.lat,lng:+o.lng};if(o.tt)r.tt=String(o.tt).slice(0,80);return r}
+function clean(o){const r={id:String(o.id),cat:CAT[o.cat]?o.cat:"mine",name:String(o.name||"未命名").slice(0,40),lat:+o.lat,lng:+o.lng};if(o.tt)r.tt=String(o.tt).slice(0,80);if(o.addr)r.addr=String(o.addr).slice(0,80);if(o.tel)r.tel=String(o.tel).slice(0,24);return r}
 function save(p){p=clean(p);const i=custom.findIndex(x=>x.id===p.id);i<0?custom.push(p):custom[i]=p;local_save();draw();if(db)db.doc("places/"+p.id).set(p).catch(()=>{})}
 function remove(id){custom=custom.filter(x=>x.id!==id);if(A===id)A=null;if(B===id)B=null;local_save();draw();if(db)db.doc("places/"+id).delete().catch(()=>{})}
 custom=local_load().map(clean).filter(p=>isFinite(p.lat)&&isFinite(p.lng));
