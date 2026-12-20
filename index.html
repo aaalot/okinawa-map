@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.24</title>
+<title>沖繩自駕地圖 v1.25</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -371,8 +371,14 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.24";
+const VER="v1.25";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
+// 網頁版自動更新：主畫面的網頁會用快取的舊版，所以打開時和從背景回來時，去網站確認有沒有新版本，有就自動換新
+function checkUpdate(){if(!SOLO||!window.fetch)return;
+ fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/const VER="(v[0-9.]+)"/.exec(t||"");if(!m||m[1]===VER)return;
+  let tried="";try{tried=sessionStorage.getItem("okimap.upd")||""}catch(e){}if(tried===m[1])return;try{sessionStorage.setItem("okimap.upd",m[1])}catch(e){}
+  toast("有新版本 "+m[1]+"，更新中…",3000);setTimeout(()=>location.replace(location.pathname+"?v="+m[1].slice(1)),600)}).catch(()=>{})}
+if(SOLO){setTimeout(checkUpdate,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()})}
 map.attributionControl.setPrefix("").addAttribution(SOLO?VER+" 網頁版":VER+" · 海岸線：國土數值情報 · 道路與路況：TomTom");
 L.control.zoom({position:"bottomright"}).addTo(map);
 if(SOLO)map.createPane("coast").style.zIndex=150;
