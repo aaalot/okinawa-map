@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.28</title>
+<title>沖繩自駕地圖 v1.29</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 
 <style>
-#map{position:fixed;inset:0;background:var(--sea)}
+#map{position:fixed;inset:0;background:var(--sea);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .leaflet-container{background:var(--sea);font:inherit}
 .coast{fill:var(--land);stroke:var(--shore)}.hw{stroke:var(--hw)}.rt,.rt2{stroke:var(--a)}
 .leaflet-control-attribution{font-size:10px;background:#fff8!important}
@@ -376,7 +376,7 @@ function fit(){const R=document.documentElement,ch=document.getElementById("chip
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
 const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.28";
+const VER="v1.29";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
 // 網頁版自動更新：主畫面的網頁會用快取的舊版，所以打開時和從背景回來時，去網站確認有沒有新版本，有就自動換新
 function checkUpdate(){if(!SOLO||!window.fetch)return;
@@ -478,6 +478,29 @@ function startLive(){if(!navigator.geolocation){liveState="blocked";toast("這�
  liveState="asking";follow=true;uiLive();
  watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
 map.on("dragstart",()=>{if(follow){follow=false;uiLive()}});
+// v1.29 單指縮放（跟 Google 地圖一樣的手勢）：點一下，馬上再點住不放，往上滑＝放大、往下滑＝縮小，放開就停。沒滑動就放開＝原本的點兩下放大
+{const el=map.getContainer(),PX=90;let last=null,g=null,raf=0;   // PX：滑多少像素放大一級
+ const pt=t=>{const r=el.getBoundingClientRect();return L.point(t.clientX-r.left,t.clientY-r.top)};
+ const apply=()=>{raf=0;if(!g||!g.on)return;const z=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),g.z0+(g.y0-g.y)/PX));g.z=z;
+  g.c=map.unproject(map.project(g.ll,z).subtract(g.off),z);map._move(g.c,z,{pinch:true,round:false},undefined)};
+ const end=()=>{if(!g)return;const o=g;g=null;last=null;if(raf){cancelAnimationFrame(raf);raf=0}if(!o.on)return;
+  const d=o.z-o.z0;let t=map._limitZoom(o.z);if(t===o.z0&&Math.abs(d)>=.1)t=map._limitZoom(o.z0+Math.sign(d)*(map.options.zoomSnap||1));   // 滑得少也照方向走一級，不要彈回去
+  const c=map.unproject(map.project(o.ll,t).subtract(o.off),t);
+  if(map.options.zoomAnimation&&map._zoomAnimated)map._animateZoom(c,t,true,false);else map._resetView(c,t)};
+ el.parentNode.addEventListener("touchstart",e=>{if(!el.contains(e.target)||e.target.closest(".leaflet-control,.leaflet-popup"))return;
+  if(e.touches.length>1){end();last=null;return}
+  const p=pt(e.touches[0]),n=Date.now();
+  if(last&&last.up&&n-last.up<320&&last.p.distanceTo(p)<44){e.stopPropagation();map._stop();   // 第二下：先不讓地圖當成拖動
+   g={p,y0:p.y,y:p.y,z0:map.getZoom(),z:map.getZoom(),on:false};last=null}
+  else last={p,t:n,up:0}},{capture:true,passive:true});
+ el.parentNode.addEventListener("touchmove",e=>{if(last&&e.touches.length&&pt(e.touches[0]).distanceTo(last.p)>12)last=null;
+  if(!g)return;e.stopPropagation();e.preventDefault();const p=pt(e.touches[0]);g.y=p.y;
+  if(!g.on){if(Math.abs(p.y-g.y0)<8)return;g.on=true;g.y0=p.y;const h=map.getSize().divideBy(2),a=follow?h:g.p;g.ll=map.containerPointToLatLng(a);g.off=a.subtract(h);map._moveStart(true,false)}   // 以點的地方為中心；跟隨自己位置時以畫面中間為中心
+  if(!raf)raf=requestAnimationFrame(apply)},{capture:true,passive:false});
+ const up=e=>{if(g){if(g.on){e.preventDefault();e.stopPropagation();if(raf){cancelAnimationFrame(raf);apply()}}end();return}
+  if(last){if(Date.now()-last.t<280)last.up=Date.now();else last=null}};
+ el.parentNode.addEventListener("touchend",up,{capture:true,passive:false});
+ el.parentNode.addEventListener("touchcancel",()=>{end();last=null},true)}
 setInterval(()=>{if(live&&Date.now()-live.t>30000){const el=liveMk&&liveMk.getElement();if(el&&el.firstChild)el.firstChild.classList.add("stale");if(F==="me")$("pcsub").textContent=livSub()}},10000);
 $("locBtn").onclick=e=>{
  if(!SOLO){if(!me)return;e.preventDefault();goMe();return}
@@ -786,7 +809,7 @@ $("keep").onclick=()=>{if(!tmp)return;const p={...tmp,id:"c"+Date.now().toString
 
 // ---- list ----
 function renderList(){const groups=Object.keys(CAT).map(k=>{const ps=all().filter(p=>p.cat===k);if(!ps.length)return"";return`<h3>${CAT[k].n}</h3>`+ps.map(p=>`<div><button class="go" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.pre?"":`<button class="del" data-e="${esc(p.id)}">編輯</button><button class="del" data-d="${esc(p.id)}">刪除</button>`}</div>`).join("")}).join("");
- $("list").innerHTML=groups+`<h3>搬到另一個地圖</h3><p class="note">Claude 裡的地圖和網頁版的「我新增的地點」不會自動同步。複製這段代碼，到另一個地圖的「清單 → 匯入」貼上即可（${custom.length} 個地點）。</p><textarea id="exCode" readonly rows="2" aria-label="地點代碼">${esc(exportCode())}</textarea><div class="keyrow"><button id="exCopy">複製代碼</button></div><p class="note" id="exStat"></p><h3>匯入</h3><textarea id="imCode" rows="2" placeholder="貼上 OKIMAP1: 開頭的代碼" aria-label="匯入代碼"></textarea><div class="keyrow"><button id="imGo">匯入</button></div><p class="note" id="imStat"></p>`+`<p class="note">版本 ${VER}。預設地點不可刪除；自己新增的可在地圖上拖曳調整位置。${db?"已同步到雲端。":"目前存在這台裝置的瀏覽器內。"}</p>`+(SOLO?`<h3>路線與即時路況</h3><p class="note">不用設定就能算路線：由 OpenStreetMap（OSRM）計算，沒有塞車資訊。填入你自己的 TomTom 金鑰後，改用 TomTom 即時路況。金鑰只存在這台裝置的瀏覽器，不會放進網頁。</p><p class="note" id="tkstat"><b>${ttKey()?"目前使用：TomTom 即時路況":"目前使用：OpenStreetMap（無路況）"}</b></p><div class="keyrow"><input id="tkin" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="TomTom 金鑰" placeholder="${ttKey()?"已儲存（末 4 碼 "+esc(ttKey().slice(-4))+"）":"貼上 TomTom API key"}"><button id="tksave">儲存</button>${ttKey()?'<button id="tkclr">清除</button>':""}</div>`:"")}
+ $("list").innerHTML=groups+`<h3>單手縮放地圖</h3><p class="note">在地圖上點一下，馬上再點住不放：往上滑放大，往下滑縮小。</p><h3>搬到另一個地圖</h3><p class="note">Claude 裡的地圖和網頁版的「我新增的地點」不會自動同步。複製這段代碼，到另一個地圖的「清單 → 匯入」貼上即可（${custom.length} 個地點）。</p><textarea id="exCode" readonly rows="2" aria-label="地點代碼">${esc(exportCode())}</textarea><div class="keyrow"><button id="exCopy">複製代碼</button></div><p class="note" id="exStat"></p><h3>匯入</h3><textarea id="imCode" rows="2" placeholder="貼上 OKIMAP1: 開頭的代碼" aria-label="匯入代碼"></textarea><div class="keyrow"><button id="imGo">匯入</button></div><p class="note" id="imStat"></p>`+`<p class="note">版本 ${VER}。預設地點不可刪除；自己新增的可在地圖上拖曳調整位置。${db?"已同步到雲端。":"目前存在這台裝置的瀏覽器內。"}</p>`+(SOLO?`<h3>路線與即時路況</h3><p class="note">不用設定就能算路線：由 OpenStreetMap（OSRM）計算，沒有塞車資訊。填入你自己的 TomTom 金鑰後，改用 TomTom 即時路況。金鑰只存在這台裝置的瀏覽器，不會放進網頁。</p><p class="note" id="tkstat"><b>${ttKey()?"目前使用：TomTom 即時路況":"目前使用：OpenStreetMap（無路況）"}</b></p><div class="keyrow"><input id="tkin" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="TomTom 金鑰" placeholder="${ttKey()?"已儲存（末 4 碼 "+esc(ttKey().slice(-4))+"）":"貼上 TomTom API key"}"><button id="tksave">儲存</button>${ttKey()?'<button id="tkclr">清除</button>':""}</div>`:"")}
 $("listBtn").onclick=()=>{renderList();$("ldlg").showModal()};
 $("lclose").onclick=()=>$("ldlg").close();
 function setKey(k){try{k?localStorage.setItem(TKEY,k):localStorage.removeItem(TKEY)}catch(e){}for(const x in rtCache)delete rtCache[x];lastPair="";renderRoute(true)}
