@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>沖繩自駕地圖 v1.29</title>
+<title>沖繩自駕地圖 v1.30</title>
 <meta name="claude:search" content="沖繩本島自駕旅遊互動地圖，標出機場、飯店、購物中心、Bic Camera、好市多、登山/工具店、運動用品與棒球專門店、食べログ高分餐廳與熱門景點。點地點可看營業時間與資訊，選好起點和終點即可用 TomTom 即時路況計算開車距離與時間，並一鍵把起終點帶到 Google 或 Apple 地圖開始導航。可搜尋、自行新增、拖曳與刪除地點，並可開關主要道路、高速公路等圖層。版面會依手機螢幕大小自動調整。類似行程規劃地圖或自駕路線計算機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="沖繩地圖">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#1b8fa6,#0a3440);--land:light-dark(#f6ecd4,#2b3b3f);--shore:light-dark(#e3d3ad,#40565b);--ink:light-dark(#0d2a33,#eaf4f5);--card:light-dark(#ffffff,#13262c);--mute:light-dark(#5b7178,#9db3b8);--line:light-dark(#dbe5e7,#24414a);--a:#ff5a4e;--b:#1f3fe0;--hw:#ff8a00}
+:root{color-scheme:light dark;--sea:light-dark(#1b8fa6,#0a3440);--land:light-dark(#f6ecd4,#2b3b3f);--shore:light-dark(#e3d3ad,#40565b);--ink:light-dark(#0d2a33,#eaf4f5);--card:light-dark(#ffffff,#13262c);--mute:light-dark(#5b7178,#9db3b8);--line:light-dark(#dbe5e7,#24414a);--a:#ff5a4e;--a2:#c8382d;--b:#1f3fe0;--g:#1765cc;--ok:light-dark(#047857,#34d399);--bad:light-dark(#c8382d,#ff8a80);--link:light-dark(#1f3fe0,#9db4ff);--warn:light-dark(#c2410c,#fdba74);--hw:#ff8a00}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -20,28 +20,32 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--sea);color:var(--ink);font:16px/1.45 "Noto Sans TC",-apple-system,"PingFang TC",system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:40px;padding:0 14px;background:var(--line);font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,.leaflet-marker-icon:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#baseWrap:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.ic{width:22px;height:22px;flex:none;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 /* compact steps chosen by fit() from what actually overflows */
-.c1 #bar h1{font-size:16px}.c1 #bar button{min-height:36px;padding:0 9px;font-size:14px}
-.c1 #chips{gap:4px}.c1 #chips button{min-height:30px;padding:0 6px;font-size:12px}.c1 #chips i{width:8px;height:8px;margin-inline-end:3px}.c1 #chips i.ln{width:11px;height:3px}
+.c1 #bar h1{font-size:16px}.c1 #bar button{min-height:44px;padding:0 9px;font-size:14px}
+.c1 #chips{gap:12px 4px}.c1 #chips button{min-height:32px;padding:0 6px;font-size:12px}.c1 #chips i{width:8px;height:8px;margin-inline-end:3px}.c1 #chips i.ln{width:11px;height:3px}
 .c2 #bar h1{flex:0 0 auto}.c2 #bar h1 .t{display:none}.c2 #bar{justify-content:flex-end}.c2 #chips button{padding:0 5px;font-size:11.5px}.c2 #chips i{display:none}
-.s1 #sheet{padding:10px 12px;border-radius:16px}.s1 #pcname{font-size:16px}.s1 #hrs,.s1 #pcmore{font-size:12.5px}.s1 #pcbtn button,.s1 #pcbtn a{min-height:36px;font-size:13px}
-.s1 #big{font-size:23px}.s1 #nav a{min-height:40px;font-size:14px}.s1 #ab button{min-height:40px;min-width:40px}.s1 .end{font-size:14px}.s1 #tip{font-size:11px}
+.s1 #sheet{padding:10px 12px;border-radius:16px}.s1 #pcname{font-size:16px}.s1 #hrs,.s1 #pcmore{font-size:12.5px}.s1 #pcbtn button,.s1 #pcbtn a{min-height:44px;font-size:13px}
+.s1 #big{font-size:23px}.s1 #nav a{min-height:44px;font-size:14px}.s1 #ab button{min-height:44px;min-width:44px}.s1 .end{font-size:14px}.s1 #tip{font-size:11px}
 .s1 #hrs details{display:none}
 #top{position:fixed;z-index:1000;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #bar{display:flex;gap:6px;align-items:center;pointer-events:auto}
-#bar h1{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;flex:1;color:#fff;text-shadow:0 1px 6px #0007;letter-spacing:.5px}
-#bar button{background:var(--card);box-shadow:0 2px 10px #0003;min-height:40px;padding:0 12px;font-size:15px}
-#chips{display:flex;flex-wrap:wrap;gap:5px;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding-bottom:2px}
-#chips button{flex:none;min-height:34px;padding:0 7px;font-size:13px;border-radius:999px;background:var(--card);box-shadow:0 1px 6px #0002}
+#bar h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;flex:1;color:#fff;text-shadow:0 1px 6px #0007;letter-spacing:.5px}
+#bar button{background:var(--card);box-shadow:0 2px 10px #0003;min-height:44px;padding:0 12px;font-size:15px}
+#chips{display:flex;flex-wrap:wrap;gap:8px 5px;padding-top:4px;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding-bottom:2px}
+#chips button{position:relative;flex:none;min-height:36px;padding:0 7px;font-size:13px;border-radius:999px;background:var(--card);box-shadow:0 1px 6px #0002}
 #chips button[aria-pressed=false]{background:light-dark(#ffffffaa,#13262caa);color:var(--mute);text-decoration:line-through;box-shadow:none}
 #chips button[aria-pressed=false] i{background:transparent!important;border:1.5px solid var(--mute)}
 #chips .sep{display:none}
+#chips button::before{content:"";position:absolute;inset:-4px -2px}.c1 #chips button::before{inset:-6px -2px}
+#catBtns button{position:relative}#catBtns button::before{content:"";position:absolute;inset:-4px -2px}
 #chips i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:3px;vertical-align:0;box-sizing:border-box}
 #chips i.ln{border-radius:2px;height:4px;width:14px;vertical-align:3px}
 </style>
@@ -54,6 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #map{position:fixed;inset:0;background:var(--sea);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .leaflet-container{background:var(--sea);font:inherit}
 .coast{fill:var(--land);stroke:var(--shore)}.hw{stroke:var(--hw)}.rt,.rt2{stroke:var(--a)}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important}
 .leaflet-control-attribution{font-size:10px;background:#fff8!important}
 .pin{display:flex;align-items:center;gap:4px;white-space:nowrap;transform:translate(-9px,-9px)}
 .pin b{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center;color:#fff;font-size:10px;line-height:1}
@@ -75,11 +80,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .rdlab.hw{background:#0b6e3b}
 .far .rdlab.n{display:none}
 #hint{position:fixed;z-index:1001;left:50%;top:calc(env(safe-area-inset-top) + 130px);transform:translateX(-50%);background:var(--a);color:#fff;font-weight:700;padding:8px 14px;border-radius:999px;box-shadow:0 2px 10px #0004;display:none;gap:10px;align-items:center;font-size:14px}
-#hint button{min-height:28px;padding:0 10px;background:#fff3;color:#fff;font-size:13px}
+#hint button{min-height:44px;padding:0 10px;background:#fff3;color:#fff;font-size:13px}
 </style>
 <div id="map" aria-label="沖繩地圖"></div>
-<label id="baseWrap" style="display:none"><span aria-hidden="true">🗺</span><b id="baseLbl">一般</b><select id="baseSel" aria-label="切換底圖"><option value="osm">一般地圖</option><option value="contour">等高線（國土地理院）</option><option value="relief">色別標高（高度用顏色分）</option><option value="photo">航空照片</option></select></label>
-<a id="locBtn" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;zoom=17" target="_blank" rel="noopener" aria-label="我的位置">📍<span>我的位置</span></a>
+<label id="baseWrap" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 16.5 9.5 5 9.5-5" opacity=".55"/></svg><b id="baseLbl">一般</b><select id="baseSel" aria-label="切換底圖"><option value="osm">一般地圖</option><option value="contour">等高線（國土地理院）</option><option value="relief">色別標高（高度用顏色分）</option><option value="photo">航空照片</option></select></label>
+<a id="locBtn" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;zoom=17" target="_blank" rel="noopener" aria-label="我的位置"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg><span>我的位置</span></a>
 <div id="hint"><span>點地圖放置新地點</span><button id="hintX">取消</button></div>
 
 <style>
@@ -87,19 +92,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #pc{display:none;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
 #pchead{display:flex;gap:8px;align-items:flex-start}
 #pcname{flex:1;font-size:18px;font-weight:800;line-height:1.25}
-#pcx{min-height:32px;min-width:32px;padding:0;background:transparent;color:var(--mute);font-size:16px}
+#pcx{min-height:44px;min-width:44px;margin:-8px -10px -8px 0;padding:0;background:transparent;color:var(--mute);font-size:16px}
 #pcsub{font-size:13px;color:var(--mute)}
 #hrs{font-size:14px;margin-top:6px}
-#hrs .open{color:#059669;font-weight:700}#hrs .shut{color:var(--a);font-weight:700}
+#hrs .open{color:var(--ok);font-weight:700}#hrs .shut{color:var(--bad);font-weight:700}
 #hrs details{margin-top:2px}#hrs summary{cursor:pointer;color:var(--mute);font-size:13px}
 #hrs table{font-size:13px;border-collapse:collapse;margin-top:2px}#hrs td{padding:1px 10px 1px 0}
 #pcbtn{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
 #catRow{margin-top:8px}#catLbl{font-size:12px;color:var(--mute);margin:0 2px 4px}
-#catBtns{display:flex;flex-wrap:wrap;gap:5px}#catBtns button{min-height:32px;padding:0 9px;font-size:13px;font-weight:600;border-radius:16px;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+#catBtns{display:flex;flex-wrap:wrap;gap:5px}#catBtns button{min-height:36px;padding:0 9px;font-size:13px;font-weight:600;border-radius:16px;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 #catBtns button i{width:9px;height:9px;border-radius:50%;display:inline-block}#catBtns button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
 .s1 #catBtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.s1 #catBtns::-webkit-scrollbar{display:none}.s1 #catBtns button{min-height:30px;padding:0 8px;font-size:12px;flex:none}.s1 #catRow{margin-top:6px}
-#pcbtn button,#pcbtn a{min-height:40px;font-size:14px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-weight:700;padding:0 6px}
-#toA{background:var(--a);color:#fff}#toB{background:var(--b);color:#fff}#rate{background:var(--line);color:var(--ink)}#fromMe{background:#1a73e8;color:#fff;white-space:nowrap}
+#pcbtn button,#pcbtn a{min-height:44px;font-size:14px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-weight:700;padding:0 6px}
+#toA{background:var(--a2);color:#fff}#toB{background:var(--b);color:#fff}#rate{background:var(--line);color:var(--ink)}#fromMe{background:var(--g);color:#fff;white-space:nowrap;display:flex!important;align-items:center;justify-content:center;gap:3px}#fromMe .ic{width:16px;height:16px}
 .pin.me b{width:16px;height:16px;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855,0 1px 5px #0007}.pin.me span{background:#1a73e8;color:#fff}.pin.me.old span{background:#6b7280}
 .meacc{stroke:#1a73e8;stroke-opacity:.45;fill:#1a73e8;fill-opacity:.13}
 #pcbtn.three{grid-template-columns:1fr 1fr 1fr}
@@ -108,17 +113,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .lv i{position:absolute;left:-12px;top:-35px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:23px solid #1a73e8;transform-origin:12px 35px;filter:drop-shadow(0 1px 2px #0008);display:none}
 .lv.h i{display:block}.lv.stale b{background:#6b7280}.lv.stale i{border-bottom-color:#6b7280}
 .liveacc{stroke:#1a73e8;stroke-opacity:.4;fill:#1a73e8;fill-opacity:.12}
-#locBtn.on{background:#1a73e8;color:#fff}#locBtn.wait{opacity:.7}
-#toast{position:fixed;z-index:1200;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);width:max-content;max-width:86vw;background:#0d2a33f2;color:#fff;font-size:13px;line-height:1.45;padding:9px 13px;border-radius:12px;display:none;text-align:center;box-shadow:0 4px 16px #0005}
+#locBtn.on{background:var(--g);color:#fff}#locBtn.wait{opacity:.7}
+#toast button{flex:none;min-height:44px;padding:0 12px;background:#fff2;color:#fff;font-size:13px}
+#toast{position:fixed;align-items:center;gap:10px;z-index:1200;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);width:max-content;max-width:86vw;background:#0d2a33f2;color:#fff;font-size:13px;line-height:1.45;padding:9px 13px;border-radius:12px;display:none;text-align:center;box-shadow:0 4px 16px #0005}
 #bar h1{display:flex;align-items:baseline;gap:5px;min-width:0}#bar h1 .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
-#verTag{flex:none;font-size:11px;font-weight:700;letter-spacing:0;opacity:.85}
-#baseWrap{position:fixed;z-index:999;right:10px;width:52px;height:46px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;line-height:1;overflow:hidden}#baseWrap b{font-size:9.5px;margin-top:3px;white-space:nowrap}#baseSel{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#verTag{flex:none;font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink);background:var(--card);border-radius:6px;padding:1px 5px;text-shadow:none;align-self:center}
+#baseWrap{position:fixed;z-index:999;right:10px;width:52px;height:52px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;line-height:1;overflow:hidden}#baseWrap b{font-size:10px;margin-top:3px;white-space:nowrap}#baseSel{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 #locBtn{position:fixed;z-index:999;right:10px;top:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 3px 12px #0004;text-decoration:none;font-size:20px;line-height:1}#locBtn span{font-size:9.5px;font-weight:700;margin-top:3px}
 .s1 #pcbtn button,.s1 #pcbtn a{padding:0 3px}
-#pcmore{font-size:13px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}#pcmore a{color:var(--b)}
+#pcmore{font-size:13px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}#pcmore a,#hrs a{color:var(--link)}
 :root[data-theme=dark] #pcmore a{color:#9db4ff}
-#mini{display:none;width:100%;text-align:start;min-height:40px;font-size:13px;font-weight:600;background:var(--line);border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini{display:none;width:100%;text-align:start;min-height:44px;font-size:13px;font-weight:600;background:var(--line);border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet.wc #ab,#sheet.wc #res{display:none!important}#sheet.wc #mini{display:block}
+#sheet.hintless #ab{display:none}#sheet.hintless #pc{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.sh #chips{flex-wrap:nowrap;scrollbar-width:none}.sh #chips::-webkit-scrollbar{display:none}
+.sh #pc[style*="block"]{display:flex!important;flex-direction:column}.sh #pchead{order:0}.sh #pcsub{order:1}.sh #pcbtn{order:2;margin-bottom:6px}.sh #hrs{order:3}.sh #pcmore{order:4}.sh #keep,.sh #catRow,.sh #homeBtn{order:5}
+.ls #sheet{left:calc(env(safe-area-inset-left) + 8px);right:auto;top:calc(var(--top,90px) + 6px);bottom:auto;width:min(400px,46vw);max-width:none;margin:0;max-height:calc(100dvh - var(--top,90px) - 14px - env(safe-area-inset-bottom))}
+.ls #sheet:not(:has(#pc[style*="block"])):not(:has(#res[style*="block"])){max-height:none}
 #ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .ends{display:grid;gap:4px}
 .end{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;min-height:26px}
@@ -142,7 +153,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div id="pcsub"></div>
     <div id="hrs"></div>
     <div id="pcmore"></div>
-    <div id="pcbtn"><button id="toA">設為起點</button><button id="toB">設為終點</button><a id="fromMe" href="#" target="_blank" rel="noopener" aria-label="從我的位置用 Google 地圖導航到這裡">📍導航去</a><a id="rate" href="#" target="_blank" rel="noopener">評價</a></div>
+    <div id="pcbtn"><button id="toA">設為起點</button><button id="toB">設為終點</button><a id="fromMe" href="#" target="_blank" rel="noopener" aria-label="從我的位置用 Google 地圖導航到這裡"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21 3 3 10.5l7.6 2.9L13.5 21z"/></svg>導航去</a><a id="rate" href="#" target="_blank" rel="noopener">評價</a></div>
     <button id="keep" style="display:none">＋ 加到我的地點</button>
     <div id="catRow" style="display:none"><div id="catLbl"></div><div id="catBtns"></div></div>
     <button id="homeBtn" style="display:none;width:100%;margin-top:6px;background:var(--line);color:var(--ink);text-align:center"></button>
@@ -150,7 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <button id="mini" type="button"></button>
   <div id="ab">
     <div class="ends">
-      <div class="end empty" id="ea"><i style="background:var(--a)">起</i><span>點地點 →「設為起點」</span></div>
+      <div class="end empty" id="ea"><i style="background:var(--a2)">起</i><span>點地點 →「設為起點」</span></div>
       <div class="end empty" id="eb"><i style="background:var(--b)">終</i><span>再選一個 →「設為終點」</span></div>
     </div>
     <button id="swap" aria-label="交換起終點">⇅</button>
@@ -172,7 +183,7 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:transparent}
 dialog .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 dialog .row button{flex:1}
-.pri{background:var(--a);color:#fff}
+.pri{background:var(--a2);color:#fff}
 .note{font-size:12px;color:var(--mute);margin-top:4px}
 #err{color:var(--a);font-size:13px;min-height:18px;margin-top:6px}
 .srow{display:flex;gap:6px}.srow button{flex:none}
@@ -365,18 +376,21 @@ const byId=id=>all().find(p=>p.id===id);
 // ---- map ----
 const topH=()=>{const t=document.getElementById("top");return t?t.offsetHeight+6:130};
 function fit(){const R=document.documentElement,ch=document.getElementById("chips"),bar=document.getElementById("bar");if(!ch)return;
- R.classList.remove("c1","c2","s1");
+ R.classList.remove("c1","c2","s1","ls");R.classList.toggle("sh",innerHeight<=500);
  const rows=()=>{const b=[...ch.children].filter(e=>e.offsetParent);if(!b.length)return 1;const tops=new Set(b.map(e=>e.offsetTop));return tops.size};
  const barOver=()=>bar.scrollWidth>bar.clientWidth+1;
  if(rows()>2||barOver())R.classList.add("c1");
  if(rows()>2||barOver())R.classList.add("c2");
  if(innerHeight<720||innerWidth<380)R.classList.add("s1");
- const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";const bw=document.getElementById("baseWrap");if(bw)bw.style.top=topH()+62+"px";
+ R.classList.toggle("ls",innerWidth>=900||(innerHeight<=500&&innerWidth>innerHeight));R.style.setProperty("--top",topH()+"px");
+ const lb=document.getElementById("locBtn");if(lb)lb.style.top=topH()+4+"px";const bw=document.getElementById("baseWrap");if(bw)bw.style.top=topH()+64+"px";
  const h=document.getElementById("hint");if(h)h.style.top=topH()+"px"}
 fit();
 const map=L.map("map",{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:SOLO?18:17,zoomSnap:SOLO?1:.25}).fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,150]});
-const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[0,topH()],paddingBottomRight:[0,Math.min($("sheet").offsetHeight,innerHeight*.4)+10]});
-const VER="v1.29";
+const side=()=>document.documentElement.classList.contains("ls");
+const sheetH=()=>side()?0:$("sheet").offsetHeight,sheetW=()=>side()?$("sheet").offsetWidth+16:0;
+const initView=()=>map.fitBounds([[26.08,127.62],[26.75,128.08]],{paddingTopLeft:[sheetW(),topH()],paddingBottomRight:[0,Math.min(sheetH(),innerHeight*.4)+10]});
+const VER="v1.30";
 {const vt=document.getElementById("verTag");if(vt)vt.textContent=VER}
 // 網頁版自動更新：主畫面的網頁會用快取的舊版，所以打開時和從背景回來時，去網站確認有沒有新版本，有就自動換新
 function checkUpdate(){if(!SOLO||!window.fetch)return;
@@ -421,18 +435,24 @@ function draw(){layer.clearLayers();
   layer.addLayer(m)}
  renderRoute()}
 function pickPlace(id){if(adding)return;F=id;draw();snap();showPlace();}
-function fitRoute(){if(!routeLayer)return;const h=$("sheet").offsetHeight;map.fitBounds(routeLayer.getBounds(),{paddingTopLeft:[30,topH()+10],paddingBottomRight:[30,Math.min(h,innerHeight*.6)+20],maxZoom:14})}
+function fitRoute(){if(!routeLayer)return;const h=sheetH();map.fitBounds(routeLayer.getBounds(),{paddingTopLeft:[30+sheetW(),topH()+10],paddingBottomRight:[30,Math.min(h,innerHeight*.6)+20],maxZoom:14})}
 $("toA").onclick=()=>{if(!F)return;if(B===F)B=A;A=F;if(A&&B)F=null;draw();snap();showPlace();fitRoute()};
 $("toB").onclick=()=>{if(!F)return;if(A===F)A=B;B=F;if(A&&B)F=null;draw();snap();showPlace();fitRoute()};
 $("pcx").onclick=()=>{F=null;draw();showPlace();snap()};
+addEventListener("keydown",e=>{if(document.querySelector("dialog[open]"))return;const tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg||""))return;
+ if(e.key==="Escape"&&F){e.preventDefault();$("pcx").click()}
+ else if(e.key==="/"&&!e.metaKey&&!e.ctrlKey){e.preventDefault();$("srchBtn").click()}});
 function setMe(d){me=mkMe(d);try{me?localStorage.setItem(MK,JSON.stringify({lat:me.lat,lng:me.lng,t:me.t,acc:me.acc,addr:me.addr})):localStorage.removeItem(MK)}catch(e){}
  if(!me&&F==="me")F=null;draw();showPlace()}
 function goMe(){if(!me)return;F="me";draw();snap();showPlace();
- map.fitBounds(L.latLng(me.lat,me.lng).toBounds(2400),{paddingTopLeft:[20,topH()+10],paddingBottomRight:[20,Math.min($("sheet").offsetHeight,innerHeight*.6)+20],maxZoom:15})}
+ map.fitBounds(L.latLng(me.lat,me.lng).toBounds(2400),{paddingTopLeft:[20+sheetW(),topH()+10],paddingBottomRight:[20,Math.min(sheetH(),innerHeight*.6)+20],maxZoom:15})}
 // ---- 即時定位＋方向三角形（只有 SOLO 網頁版；artifact 裡瀏覽器不給定位，維持上面的快照藍點）----
 let live=null,liveState="idle",follow=false,compass=null,compassOn=false,watchId=null,liveMk=null,liveAcc=null,anchor=null,hRaf=0,toastT=0;
 const liveLayer=L.layerGroup().addTo(map);
-function toast(m,ms){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display="none"},ms||6000)}
+function toast(m,ms){const t=$("toast");t.replaceChildren();const sp=document.createElement("span");sp.textContent=m;t.append(sp);clearTimeout(toastT);
+ const keep=ms===0;t.setAttribute("role",keep?"alert":"status");
+ if(keep){const x=document.createElement("button");x.type="button";x.textContent="知道了";x.setAttribute("aria-label","關閉提示");x.onclick=()=>{t.style.display="none"};t.append(x)}
+ t.style.display="flex";if(!keep)toastT=setTimeout(()=>{t.style.display="none"},ms||6000)}
 const livSub=()=>live?"即時定位 · 誤差約 "+Math.round(live.acc)+" m"+(Date.now()-live.t>30000?" · 訊號中斷中":""):"";
 // 方向：車速 ≥ 2 m/s 用 GPS 的行進方向（比車內的指南針可靠），否則用手機指南針
 function curHeading(){if(live&&live.spd!=null&&live.spd>=2&&live.course!=null)return live.course;return compass}
@@ -448,11 +468,11 @@ function onOri(e){let h=null;
 async function startCompass(){try{const D=window.DeviceOrientationEvent;if(!D)return;
   if(typeof D.requestPermission==="function"){const r=await D.requestPermission();if(r!=="granted"){toast("沒有開方向感測器：停著時不會有三角形，開車時仍會指行進方向。");return}}
   addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true)}catch(e){}}
-function uiLive(){const b=$("locBtn"),sp=b.querySelector("span");b.classList.toggle("on",liveState==="on"&&follow);b.classList.toggle("wait",liveState==="asking");
+function uiLive(){const b=$("locBtn"),sp=b.querySelector("span");setTimeout(()=>b.setAttribute("aria-label",sp.textContent==="我的位置"?"我的位置":"我的位置："+sp.textContent),0);b.classList.toggle("on",liveState==="on"&&follow);b.classList.toggle("wait",liveState==="asking");
  sp.textContent=liveState==="asking"?"定位中…":liveState==="on"?(follow?"跟隨中":"回到我"):"我的位置"}
 function centerLive(first){if(!live)return;const z=first?Math.max(map.getZoom(),15):map.getZoom();
- const off=(Math.min($("sheet").offsetHeight,innerHeight*.6)-topH())/2;
- map.setView(map.unproject(map.project([live.lat,live.lng],z).add([0,off]),z),z,{animate:true})}
+ const off=(Math.min(sheetH(),innerHeight*.6)-topH())/2,offX=-sheetW()/2;
+ map.setView(map.unproject(map.project([live.lat,live.lng],z).add([offX,off]),z),z,{animate:true})}
 // me（可設為起點/終點的「我的位置」）只在移動超過 150 m 時才更新座標，路線才不會每秒重算
 function syncMe(force){if(!live)return false;const moved=anchor?hav([anchor.lat,anchor.lng],[live.lat,live.lng]):9,inRoute=A==="me"||B==="me";
  // 設成起點/終點時，每次更新都會向路線服務查一次，所以至少移動 500 m 且隔 60 秒才更新
@@ -471,10 +491,10 @@ function onPos(p){const c=p.coords,first=liveState!=="on";liveState="on";
  if(F==="me")$("pcsub").textContent=livSub();
  if(changed&&!first&&(A==="me"||B==="me"))renderRoute(true)}
 function onPosErr(err){if(err&&err.code===1){liveState="blocked";follow=false;if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
-  toast("沒有取得位置權限。iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站，選「使用 App 期間」，再按一次 📍。",9000)}
+  toast("沒有取得位置權限。iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站，選「使用 App 期間」，再按一次右上角的「我的位置」。",0)}
  else if(liveState!=="on")toast("暫時抓不到 GPS 訊號，會繼續嘗試…");
  uiLive()}
-function startLive(){if(!navigator.geolocation){liveState="blocked";toast("這個瀏覽器不支援定位。");uiLive();return}
+function startLive(){if(!navigator.geolocation){liveState="blocked";toast("這個瀏覽器不支援定位。",0);uiLive();return}
  liveState="asking";follow=true;uiLive();
  watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
 map.on("dragstart",()=>{if(follow){follow=false;uiLive()}});
@@ -582,12 +602,12 @@ function renderHrs(i){const h=$("hrs");h.innerHTML="";
  if(i.phone){const s=document.createElement("span");s.textContent="☎ "+i.phone;m.append(s)}
  if(i.url&&/^https?:\/\//.test(i.url)){const a=document.createElement("a");a.href=i.url.replace(/^http:/,"https:");a.target="_blank";a.rel="noopener";a.textContent="官網";m.append(a)}
  const n=document.createElement("span");n.textContent="資料：TomTom"+(i.name?"（"+i.name+"）":"");n.style.color="var(--mute)";m.append(n)}
-function renderInfo(i){const h=$("hrs");h.innerHTML="";if(i.r){const r=document.createElement("div");r.innerHTML='<b style="color:#c2410c">食べログ ★ '+esc(i.r)+"</b>";h.append(r)}const d=document.createElement("div");d.innerHTML="<b>營業時間</b> ";d.append(i.h+(i.off?" · "+i.off:""));h.append(d);
+function renderInfo(i){const h=$("hrs");h.innerHTML="";if(i.r){const r=document.createElement("div");r.innerHTML='<b style="color:var(--warn)">食べログ ★ '+esc(i.r)+"</b>";h.append(r)}const d=document.createElement("div");d.innerHTML="<b>營業時間</b> ";d.append(i.h+(i.off?" · "+i.off:""));h.append(d);
  if(i.note){const n=document.createElement("div");n.style.cssText="font-size:13px;color:var(--mute)";n.textContent=i.note;h.append(n)}
  const m=$("pcmore");m.innerHTML="";if(i.tel){const s=document.createElement("span");s.textContent="☎ "+i.tel;m.append(s)}
  if(i.url&&/^https:\/\//.test(i.url)){const a=document.createElement("a");a.href=i.url;a.target="_blank";a.rel="noopener";a.textContent=/tabelog/.test(i.url)?"食べログ頁面":"官網";m.append(a)}
  const n=document.createElement("span");n.textContent="資料："+i.src;n.style.color="var(--mute)";m.append(n)}
-function updMini(){const on=!!(F&&A&&B&&byId(A)&&byId(B));$("sheet").classList.toggle("wc",on);
+function updMini(){const on=!!(F&&A&&B&&byId(A)&&byId(B));$("sheet").classList.toggle("wc",on);$("sheet").classList.toggle("hintless",!!F&&!A&&!B);
  if(on)$("mini").textContent="▸ 路線 "+$("big").textContent.replace(/\s+/g," ").replace("·","· ")+"："+byId(A).name+" → "+byId(B).name}
 const pay=r=>{let p=r&&r.payload;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p=null}}return p};
 
@@ -778,7 +798,7 @@ $("f").addEventListener("submit",e=>{e.preventDefault();const name=$("fn").value
 
 // ---- search ----
 function focusPlace(p){F=p.id;hidden.delete(p.cat);const cb=document.querySelector(`#chips [data-k=${p.cat}]`);cb&&cb.setAttribute("aria-pressed","true");saveHidden();draw();showPlace();snap();
- const h=$("sheet").offsetHeight;map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),13),{duration:.6});setTimeout(()=>map.panBy([0,Math.min(h,innerHeight*.6)/2]),700)}
+ const h=sheetH(),w=sheetW(),rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm)map.setView([p.lat,p.lng],Math.max(map.getZoom(),13),{animate:false});else map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),13),{duration:.6});setTimeout(()=>map.panBy([-w/2,Math.min(h,innerHeight*.6)/2],{animate:!rm}),rm?0:700)}
 let sres=[],sTimer=0;
 function sRender(local,remote,msg){const box=$("sres");let h="";
  if(local.length)h+="<h3>地圖上的地點</h3>"+local.map(p=>`<button type="button" data-l="${esc(p.id)}">${esc(HOME[p.id]?"我的住宿 · "+p.name:p.name)}<small>${CAT[p.cat].n}</small></button>`).join("");
